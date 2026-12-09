@@ -4,11 +4,11 @@ import {
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
+import { participantBelongsToExpenseGroup } from '@/lib/expense-comments'
 import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
-import { participantBelongsToExpenseGroup } from '@/lib/expense-comments'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
