@@ -1,0 +1,130 @@
+@startuml data-model
+title Splitit Data Model
+
+hide methods
+skinparam linetype ortho
+skinparam shadowing false
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+entity "Group" as Group {
+  * id : String
+  --
+  name : String
+  information : String? <<Text>>
+  currency : String = "$"
+  currencyCode : String?
+  createdAt : DateTime = now()
+  deleteAt : DateTime?
+}
+
+entity "Participant" as Participant {
+  * id : String
+  --
+  name : String
+  * groupId : String <<FK>>
+}
+
+entity "Category" as Category {
+  * id : Int = autoincrement()
+  --
+  grouping : String
+  name : String
+}
+
+entity "Expense" as Expense {
+  * id : String
+  --
+  * groupId : String <<FK>>
+  expenseDate : DateTime <<Date>> = CURRENT_DATE
+  title : String
+  categoryId : Int = 0 <<FK>>
+  amount : Int
+  originalAmount : Int?
+  originalCurrency : String?
+  conversionRate : Decimal?
+  * paidById : String <<FK>>
+  isReimbursement : Boolean = false
+  splitMode : SplitMode = EVENLY
+  createdAt : DateTime = now()
+  notes : String?
+  recurrenceRule : RecurrenceRule? = NONE
+  recurringExpenseLinkId : String?
+}
+
+entity "ExpenseDocument" as ExpenseDocument {
+  * id : String
+  --
+  url : String
+  width : Int
+  height : Int
+  expenseId : String? <<FK>>
+}
+
+entity "RecurringExpenseLink" as RecurringExpenseLink {
+  * id : String
+  --
+  groupId : String
+  * currentFrameExpenseId : String <<FK, unique>>
+  nextExpenseCreatedAt : DateTime?
+  nextExpenseDate : DateTime
+  anchorDay : Int?
+}
+
+entity "ExpensePaidFor" as ExpensePaidFor {
+  * expenseId : String <<PK, FK>>
+  * participantId : String <<PK, FK>>
+  --
+  shares : Int = 1
+}
+
+entity "Activity" as Activity {
+  * id : String
+  --
+  * groupId : String <<FK>>
+  time : DateTime = now()
+  activityType : ActivityType
+  participantId : String?
+  expenseId : String?
+  data : String?
+}
+
+Group "1" -- "0..*" Participant : contains
+Group "1" -- "0..*" Expense : contains
+Group "1" -- "0..*" Activity : records
+
+Participant "1" -- "0..*" Expense : pays for as paidBy
+Participant "1" -- "0..*" ExpensePaidFor : included in
+Expense "1" -- "0..*" ExpensePaidFor : split among
+Expense "0..*" -- "0..1" Category : classified as
+Expense "0..1" -- "0..*" ExpenseDocument : has documents
+Expense "1" -- "0..1" RecurringExpenseLink : linked to
+
+Expense::splitMode .. SplitMode
+Expense::recurrenceRule .. RecurrenceRule
+RecurringExpenseLink::id .. Expense::recurringExpenseLinkId
+Activity::activityType .. ActivityType
+
+@enduml

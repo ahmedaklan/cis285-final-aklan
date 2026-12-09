@@ -1,0 +1,45 @@
+@startuml sequence
+title Expense Comments - Add Comment Sequence
+
+actor "Participant\n(Ahmed)" as User
+participant "ExpenseComments\nReact component" as UI
+participant "Expense edit form\nexpense-form.tsx" as EditForm
+participant "tRPC React client\ntrpc/client.tsx" as Client
+participant "tRPC HTTP endpoint\napi/trpc/[trpc]/route.ts" as Endpoint
+participant "comments.add procedure\nadd.procedure.ts" as Procedure
+participant "Shared API\nsrc/lib/api.ts" as API
+database "PostgreSQL\nthrough Prisma" as DB
+
+User -> UI : Enter comment and click Add
+UI -> EditForm : Read active participant,\ngroup ID, and expense ID
+EditForm -> Client : comments.add.mutate({...})
+Client -> Endpoint : HTTP POST /api/trpc\ncomments.add
+Endpoint -> Procedure : Dispatch comments.add
+
+alt body is blank or more than 500 characters
+  Procedure -> Procedure : Zod trims and validates body
+  Procedure --> Endpoint : Validation error\n(BAD_REQUEST)
+  Endpoint --> Client : tRPC error response
+  Client --> UI : Show validation error
+  UI --> User : No comment added
+else body passes validation
+  Procedure -> Procedure : Check group, expense,\nand participant membership
+
+  alt participant is not in expense group
+    Procedure --> Endpoint : FORBIDDEN or NOT_FOUND
+    Endpoint --> Client : tRPC error response
+    Client --> UI : Show access error
+    UI --> User : No comment added
+  else participant belongs to group
+    Procedure -> API : addExpenseComment(...)
+    API -> DB : Prisma expenseComment.create(...)
+    DB --> API : Saved ExpenseComment
+    API --> Procedure : Saved comment
+    Procedure --> Endpoint : Comment result
+    Endpoint --> Client : tRPC success response
+    Client --> UI : Invalidate comment list\nand refresh list
+    UI --> User : Show comment with author\nand creation time
+  end
+end
+
+@enduml
