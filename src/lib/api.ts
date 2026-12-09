@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
+import { participantBelongsToExpenseGroup } from '@/lib/expense-comments'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
@@ -542,6 +543,57 @@ export async function logActivity(
       ...extra,
     },
   })
+}
+
+export async function getExpenseComments(groupId: string, expenseId: string) {
+  const expense = await prisma.expense.findUnique({
+    where: { id: expenseId },
+    select: { groupId: true },
+  })
+  if (!expense || expense.groupId !== groupId) return null
+
+  return prisma.expenseComment.findMany({
+    where: { expenseId },
+    include: { author: true },
+    orderBy: { createdAt: 'asc' },
+  })
+}
+
+export async function addExpenseComment(
+  groupId: string,
+  expenseId: string,
+  authorId: string,
+  body: string,
+) {
+  const expense = await prisma.expense.findUnique({
+    where: { id: expenseId },
+    select: { id: true, groupId: true },
+  })
+  if (!expense || expense.groupId !== groupId) {
+    return { ok: false as const, reason: 'expense' as const }
+  }
+
+  const author = await prisma.participant.findUnique({
+    where: { id: authorId },
+    select: { id: true, groupId: true },
+  })
+  if (
+    !author ||
+    !participantBelongsToExpenseGroup(expense.groupId, author.groupId)
+  ) {
+    return { ok: false as const, reason: 'author' as const }
+  }
+
+  const comment = await prisma.expenseComment.create({
+    data: {
+      id: randomId(),
+      expenseId,
+      authorId,
+      body,
+    },
+    include: { author: true },
+  })
+  return { ok: true as const, comment }
 }
 
 async function createRecurringExpenses() {

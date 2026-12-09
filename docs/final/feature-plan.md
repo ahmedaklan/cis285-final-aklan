@@ -90,7 +90,7 @@ The Prisma model is `ExpenseComment`:
 - `body: String` is stored as text.
 - `createdAt: DateTime` defaults to the current time.
 
-`Expense` gains a `comments` relation, and `Participant` gains an `expenseComments` relation. The SQL migration is named `20261209000000_add_expense_comments`. It creates the `ExpenseComment` table, adds cascade foreign keys to `Expense` and `Participant`, and adds an index on `(expenseId, createdAt)` for loading one expense's comments in time order.
+`Expense` gains a `comments` relation, and `Participant` gains an `expenseComments` relation. Prisma generated the SQL migration as `20261209055432_add_expense_comments`. It creates the `ExpenseComment` table, adds cascade foreign keys to `Expense` and `Participant`, and adds an index on `(expenseId, createdAt)` for loading one expense's comments in time order.
 
 Deleting an expense or participant will cascade-delete that comment. The server also verifies that the author belongs to the expense's group, so a database ID cannot bypass this feature rule.
 
@@ -131,3 +131,13 @@ The existing edit route is `src/app/groups/[groupId]/expenses/[expenseId]/edit/p
 ```
 
 The comment component will use tRPC React hooks, invalidate the comment list after a successful mutation, and keep the existing expense save and delete behavior unchanged. The sequence for the request is shown in [sequence.puml](../../design/final/sequence.puml).
+
+## Test results
+
+| Requirement | How it was tested | Actual result |
+|---|---|---|
+| FR-1: Add a comment | On Lunch, Jane posted “Lunch refresh test.” | Passed: the comment was added and appeared once in the list. |
+| FR-2: Show author and time | On Lunch, verified that “Lunch refresh test” showed Jane as the author and Dec 9, 2026, 1:33 AM as the timestamp. | Passed: the comment displayed the correct author and timestamp. |
+| FR-3: Keep comments after refresh | Jane refreshed the Lunch expense after posting “Lunch refresh test.” | Passed: the comment still appeared once after refresh. |
+| FR-4: Reject blank or long comments | Jane entered three spaces on Lunch; Add stayed disabled and the three existing comments remained. Jest tests also cover whitespace-only input and the 500/501-character boundary. | Passed: the blank submission was disabled and no comments were lost; Jest validation tests passed. |
+| NFR-1: Comment response time | Manually tested adding a comment on Lunch; it appeared in under 1 second after clicking Add comment. | Passed for this attempt: the measured response was under the 2-second target. |

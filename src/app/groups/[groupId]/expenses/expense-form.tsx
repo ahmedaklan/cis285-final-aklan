@@ -74,6 +74,7 @@ import { match } from 'ts-pattern'
 import { DeletePopup } from '../../../../components/delete-popup'
 import { extractCategoryFromTitle } from '../../../../components/expense-form-actions'
 import { Textarea } from '../../../../components/ui/textarea'
+import { ExpenseComments } from './expense-comments'
 
 /**
  * Keeps only what can be part of a number in the typed value. Given a
@@ -1486,6 +1487,10 @@ export function ExpenseForm({
               />
             </CardContent>
           </Card>
+        )}
+
+        {!isCreate && expense && (
+          <ExpenseComments groupId={group.id} expenseId={expense.id} />
         )}
 
         <div className="flex flex-col sm:flex-row mt-4 gap-2">

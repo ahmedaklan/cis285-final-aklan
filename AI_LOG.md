@@ -44,6 +44,34 @@ No application source code was changed.
 
 No implementation, app source, migration, commit, or push was performed.
 
+## F2 implementation prompt
+
+> Implement F2, Expense comments, in my Splitit Codespace. I’m on feature/aklan-final. First read docs/final/feature-plan.md and inspect the files it lists. Stay on this branch. Leave commits and pushes to me.
+>
+> 1. Add comments to the expense edit page. A participant can post a comment and see it after refreshing, with the author’s name and the saved creation time.
+> 2. Follow the existing tRPC, Zod, Prisma, and UI patterns. Put new UI text in messages/en-US.json. On the server, trim the comment and reject it if it is empty or longer than 500 characters. Verify that the expense and the selected author belong to the same group.
+> 3. Update prisma/schema.prisma and generate one new migration using npx prisma migrate dev --name add_expense_comments. Preserve the existing migrations, .devcontainer, and my Lab Test group. If Prisma asks to reset the database, stop and report the message.
+> 4. Write at least three Jest unit tests next to the new logic. Cover valid input, whitespace-only input, and the 500-character boundary. Also test the group membership check.
+> 5. Add npm run seed:demo. It must create a group with ID final-demo, three participants, a few expenses, and sample comments. Run it twice and verify the second run creates no duplicates.
+> 6. Run npm test and npm run check-types. Fix any problems introduced by these changes. Add a Test results table to docs/final/feature-plan.md with one row per functional requirement, how it was tested, and the actual result. Mark any unperformed browser checks as pending.
+> 7. Update AI_LOG.md with this prompt, what you changed, and the checks you ran. Finish by listing the files I need to review and commit.
+
+## F2 implementation summary
+
+- Stayed on `feature/aklan-final`.
+- Added `ExpenseComment` to Prisma with expense and participant relations, a 500-character Zod input schema, tRPC list/add procedures, and shared API helpers.
+- Added the comment UI to existing expense edit pages. It loads comments, shows author names and saved timestamps, trims input, and displays server errors.
+- Added `ExpenseComments` English text to `messages/en-US.json`.
+- Generated and applied migration `20261209055432_add_expense_comments`; Prisma did not request a reset.
+- Added Jest coverage for valid input, trimming, whitespace-only input, the 500-character boundary, and group membership.
+- Added `npm run seed:demo` and ran it twice. Final counts were 1 demo group, 3 participants, 3 expenses, and 3 comments.
+- Changed the comment submit control to a button inside the existing expense page, avoiding a nested HTML form.
+- Ran `npm test -- --runInBand`: 44 suites and 520 tests passed.
+- Ran `npm run check-types`: passed.
+- Updated the feature plan with actual test results and marked browser-only checks as pending.
+
+No commits or pushes were created.
+
 ## Follow-up prompt
 
 > Create docs/final/feature-plan.md and write Section 1, “Existing system,” in simple English.

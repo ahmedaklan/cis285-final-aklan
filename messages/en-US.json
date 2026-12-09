@@ -310,6 +310,19 @@
     "cancel": "Cancel",
     "reimbursement": "Reimbursement"
   },
+  "ExpenseComments": {
+    "title": "Comments",
+    "loading": "Loading comments…",
+    "loadError": "Comments could not be loaded. Please try again.",
+    "empty": "No comments yet.",
+    "selectAuthor": "Select yourself as a participant before adding a comment.",
+    "placeholder": "Write a comment…",
+    "inputLabel": "Comment",
+    "characterCount": "{count}/500 characters",
+    "add": "Add comment",
+    "adding": "Adding…",
+    "error": "The comment could not be added. Check the text and try again."
+  },
   "ExpenseDocumentsInput": {
     "TooBigToast": {
       "title": "The file is too big",
