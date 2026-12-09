@@ -1,6 +1,19 @@
-# CIS 285 Final Project Starter (Spliit)
+# CIS 285 Final Project – Expense Comments
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
+
+## Student feature
+
+- **Student:** Ahmed Aklan ([ahmedaklan](https://github.com/ahmedaklan))
+- **Feature:** F2 – Expense comments
+- **Feature plan:** [docs/final/feature-plan.md](docs/final/feature-plan.md)
+- **Pull request:** [F2 – Expense comments](https://github.com/ahmedaklan/cis285-final-aklan/pull/1)
+
+### Try the expense comments
+
+1. Wait for Codespaces setup to finish and for the app to start on port 3000. Open the **Ports** tab. If port 3000 is not listed, forward port **3000**, then click **Open in Browser** for that port.
+2. In the opened app, go to `/groups/final-demo`.
+3. Open the **Lunch** expense and scroll to the **Comments** section.
 
 ## Students: getting started
 

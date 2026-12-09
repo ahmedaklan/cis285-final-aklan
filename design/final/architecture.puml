@@ -1,0 +1,56 @@
+@startuml architecture
+title Splitit System Architecture
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "User" as User
+
+package "Browser" {
+  component "Next.js Pages\nsrc/app" as Pages
+  component "React Components\nsrc/app + src/components" as Components
+  component "tRPC React Client\nsrc/trpc/client.tsx" as TRPCClient
+}
+
+package "Next.js Server" {
+  component "Server Pages and Layouts\nsrc/app" as ServerPages
+  component "App Router API Routes\nsrc/app/api" as APIRoutes
+
+  package "tRPC" {
+    component "HTTP tRPC Endpoint\nsrc/app/api/trpc/[trpc]/route.ts" as TRPCEndpoint
+    component "App Router\nsrc/trpc/routers/_app.ts" as AppRouter
+    component "Groups Router\nsrc/trpc/routers/groups" as GroupsRouter
+    component "Categories Router\nsrc/trpc/routers/categories" as CategoriesRouter
+  }
+}
+
+package "Shared Application Logic\nsrc/lib" {
+  component "Data Access API\napi.ts" as DataAPI
+  component "Domain Logic\nbalances.ts, totals.ts,\nschemas.ts, shares.ts, recurrence.ts" as DomainLogic
+  component "Prisma Client\nlib/prisma.ts" as PrismaClient
+  component "Services and Utilities\ncron.ts, openai.ts, currency.ts,\nuploaded-image-url.ts, and others" as Utilities
+}
+
+database "PostgreSQL" as PostgreSQL
+
+User --> Pages : Views pages and\nenters actions
+Pages --> Components : Renders
+Components --> TRPCClient : Calls queries and mutations
+TRPCClient --> TRPCEndpoint : HTTP /api/trpc\n(SuperJSON)
+TRPCEndpoint --> AppRouter : Dispatches procedure
+AppRouter --> GroupsRouter : groups.*
+AppRouter --> CategoriesRouter : categories.*
+GroupsRouter --> DataAPI : Reads or changes groups,\nparticipants, expenses, and activities
+GroupsRouter --> DomainLogic : Calculates balances,\nsplits, totals, and statistics
+CategoriesRouter --> DataAPI : Reads categories
+ServerPages --> DataAPI : Server-side cached data access
+ServerPages --> Utilities : Config, locale, analytics,\nand feature flags
+APIRoutes --> DataAPI : Data operations
+APIRoutes --> Utilities : Health, upload, cron,\nand shared services
+DataAPI --> PrismaClient : Uses generated Prisma client
+PrismaClient --> PostgreSQL : SQL through PrismaPg\nPOSTGRES_PRISMA_URL
+DomainLogic --> DataAPI : Requests expense or group data
+Pages --> ServerPages : Next.js navigation and\nserver rendering
+
+@enduml
